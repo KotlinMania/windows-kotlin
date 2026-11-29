@@ -3,8 +3,13 @@ package io.github.kotlinmania.windows
 
 import io.github.kotlinmania.windows.win32.foundation.VariantBool
 import io.github.kotlinmania.windows.win32.foundation.asBool
+import io.github.kotlinmania.windows.win32.foundation.eq
+import io.github.kotlinmania.windows.win32.foundation.expect
+import io.github.kotlinmania.windows.win32.foundation.from
 import io.github.kotlinmania.windows.win32.foundation.not
 import io.github.kotlinmania.windows.win32.foundation.ok
+import io.github.kotlinmania.windows.win32.foundation.toWindowsResult
+import io.github.kotlinmania.windows.win32.foundation.unwrap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,5 +32,18 @@ class VariantBoolTest {
 
         assertEquals(vTrue, VariantBool.fromBoolean(true))
         assertEquals(vFalse, VariantBool.fromBoolean(false))
+
+        assertTrue(vTrue.toWindowsResult().isOk())
+        assertTrue(vFalse.toWindowsResult().isErr())
+        vTrue.unwrap()
+        vTrue.expect("expected VARIANT_TRUE")
+        assertTrue(from(vTrue))
+        assertFalse(from(vFalse))
+        assertEquals(vTrue, from(true))
+        assertEquals(vFalse, from(false))
+        assertTrue(vTrue.eq(true))
+        assertTrue(true.eq(vTrue))
+        assertTrue(vFalse.eq(false))
+        assertTrue(false.eq(vFalse))
     }
 }

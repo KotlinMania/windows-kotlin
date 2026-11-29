@@ -1,8 +1,9 @@
-// port-lint: source Windows/Win32/Foundation/mod.rs
 package io.github.kotlinmania.windows.win32.foundation
 
+import io.github.kotlinmania.windowssys.windows.win32.foundation.APP_LOCAL_DEVICE_ID as SysAPP_LOCAL_DEVICE_ID
 import io.github.kotlinmania.windowssys.windows.win32.foundation.FILETIME as SysFILETIME
 import io.github.kotlinmania.windowssys.windows.win32.foundation.FLOAT128 as SysFLOAT128
+import io.github.kotlinmania.windowssys.windows.win32.foundation.LUID as SysLUID
 import io.github.kotlinmania.windowssys.windows.win32.foundation.POINT as SysPOINT
 import io.github.kotlinmania.windowssys.windows.win32.foundation.POINTL as SysPOINTL
 import io.github.kotlinmania.windowssys.windows.win32.foundation.POINTS as SysPOINTS
@@ -113,3 +114,25 @@ public fun Win32Error.toSys(): SysWIN32_ERROR = value
  * Converts a windows-sys WIN32_ERROR to a windows-kotlin Win32Error.
  */
 public fun SysWIN32_ERROR.toWindows(): Win32Error = Win32Error(this)
+
+/**
+ * Converts a windows-kotlin LUID to a windows-sys LUID.
+ */
+public fun LUID.toSys(): SysLUID = SysLUID(lowPart, highPart)
+
+/**
+ * Converts a windows-sys LUID to a windows-kotlin LUID.
+ */
+public fun SysLUID.toWindows(): LUID = LUID(LowPart, HighPart)
+
+/**
+ * Converts a windows-kotlin AppLocalDeviceId to a windows-sys APP_LOCAL_DEVICE_ID.
+ */
+public fun AppLocalDeviceId.toSys(): SysAPP_LOCAL_DEVICE_ID =
+    SysAPP_LOCAL_DEVICE_ID(UByteArray(value.size) { idx -> value[idx].toUByte() })
+
+/**
+ * Converts a windows-sys APP_LOCAL_DEVICE_ID to a windows-kotlin AppLocalDeviceId.
+ */
+public fun SysAPP_LOCAL_DEVICE_ID.toWindows(): AppLocalDeviceId =
+    AppLocalDeviceId(ByteArray(value.size) { idx -> value[idx].toByte() })

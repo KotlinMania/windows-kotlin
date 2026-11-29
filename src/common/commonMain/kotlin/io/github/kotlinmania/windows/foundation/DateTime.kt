@@ -1,4 +1,3 @@
-// port-lint: source Windows/Foundation/mod.rs
 package io.github.kotlinmania.windows.foundation
 
 /**

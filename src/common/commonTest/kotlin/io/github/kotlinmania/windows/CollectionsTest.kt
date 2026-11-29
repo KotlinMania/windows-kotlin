@@ -1,4 +1,3 @@
-// port-lint: tests Windows/Foundation/Collections/mod.rs
 package io.github.kotlinmania.windows
 
 import io.github.kotlinmania.windows.foundation.collections.CollectionChange

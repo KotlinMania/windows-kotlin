@@ -1,4 +1,3 @@
-// port-lint: source Windows/Win32/Networking/WinSock/mod.rs
 package io.github.kotlinmania.windows.win32.networking.winsock
 
 /**
@@ -123,4 +122,81 @@ public data class SockaddrInet(
         public fun fromIpv6(addr: SockaddrIn6): SockaddrInet =
             SockaddrInet(family = AddressFamily.AF_INET6, ipv4 = null, ipv6 = addr)
     }
+}
+
+/**
+ * Host-order IPv4 address.
+ */
+public data class Ipv4Addr(
+    public val octets: List<UByte> = listOf(0u, 0u, 0u, 0u),
+) {
+    init {
+        require(octets.size == 4) { "Ipv4Addr requires 4 octets" }
+    }
+
+    public fun toBits(): UInt =
+        (octets[0].toUInt() shl 24) or
+            (octets[1].toUInt() shl 16) or
+            (octets[2].toUInt() shl 8) or
+            octets[3].toUInt()
+
+    public companion object {
+        public fun new(a: UByte, b: UByte, c: UByte, d: UByte): Ipv4Addr = Ipv4Addr(listOf(a, b, c, d))
+
+        public fun fromBits(bits: UInt): Ipv4Addr =
+            Ipv4Addr(
+                listOf(
+                    ((bits shr 24) and 0xFFu).toUByte(),
+                    ((bits shr 16) and 0xFFu).toUByte(),
+                    ((bits shr 8) and 0xFFu).toUByte(),
+                    (bits and 0xFFu).toUByte(),
+                ),
+            )
+    }
+}
+
+/**
+ * Host-order IPv6 address.
+ */
+public data class Ipv6Addr(
+    public val octets: List<UByte> = List(16) { 0u },
+) {
+    init {
+        require(octets.size == 16) { "Ipv6Addr requires 16 octets" }
+    }
+
+    public companion object {
+        public fun fromOctets(octets: List<UByte>): Ipv6Addr = Ipv6Addr(octets.toList())
+    }
+}
+
+/**
+ * Host-order IPv4 socket address.
+ */
+public data class SocketAddrV4(
+    public val ip: Ipv4Addr,
+    public val port: UShort,
+)
+
+/**
+ * Host-order IPv6 socket address.
+ */
+public data class SocketAddrV6(
+    public val ip: Ipv6Addr,
+    public val port: UShort,
+    public val flowinfo: UInt = 0u,
+    public val scopeId: UInt = 0u,
+)
+
+/**
+ * Polymorphic host-order socket address.
+ */
+public sealed class SocketAddr {
+    public data class V4(
+        public val v0: SocketAddrV4,
+    ) : SocketAddr()
+
+    public data class V6(
+        public val v0: SocketAddrV6,
+    ) : SocketAddr()
 }

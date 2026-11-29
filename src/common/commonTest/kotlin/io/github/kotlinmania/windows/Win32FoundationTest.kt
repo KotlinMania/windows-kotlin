@@ -1,15 +1,13 @@
-// port-lint: tests Windows/Win32/Foundation/mod.rs
 package io.github.kotlinmania.windows
 
-import io.github.kotlinmania.windows.win32.foundation.APP_LOCAL_DEVICE_ID
 import io.github.kotlinmania.windows.win32.foundation.APP_LOCAL_DEVICE_ID_SIZE
+import io.github.kotlinmania.windows.win32.foundation.AppLocalDeviceId
 import io.github.kotlinmania.windows.win32.foundation.COLORREF
 import io.github.kotlinmania.windows.win32.foundation.DuplicateHandleOptions
 import io.github.kotlinmania.windows.win32.foundation.FILETIME
 import io.github.kotlinmania.windows.win32.foundation.FLOAT128
 import io.github.kotlinmania.windows.win32.foundation.GenericAccessRights
 import io.github.kotlinmania.windows.win32.foundation.HANDLE
-import io.github.kotlinmania.windows.win32.foundation.HANDLE_PTR
 import io.github.kotlinmania.windows.win32.foundation.HGLOBAL
 import io.github.kotlinmania.windows.win32.foundation.HINSTANCE
 import io.github.kotlinmania.windows.win32.foundation.HLOCAL
@@ -20,8 +18,10 @@ import io.github.kotlinmania.windows.win32.foundation.HSPRITE
 import io.github.kotlinmania.windows.win32.foundation.HSTR
 import io.github.kotlinmania.windows.win32.foundation.HUMPD
 import io.github.kotlinmania.windows.win32.foundation.HandleFlags
+import io.github.kotlinmania.windows.win32.foundation.HandlePtr
 import io.github.kotlinmania.windows.win32.foundation.LPARAM
 import io.github.kotlinmania.windows.win32.foundation.LRESULT
+import io.github.kotlinmania.windows.win32.foundation.LUID
 import io.github.kotlinmania.windows.win32.foundation.MAX_PATH
 import io.github.kotlinmania.windows.win32.foundation.NTSTATUS
 import io.github.kotlinmania.windows.win32.foundation.ObjectAttributeFlags
@@ -30,15 +30,20 @@ import io.github.kotlinmania.windows.win32.foundation.POINTL
 import io.github.kotlinmania.windows.win32.foundation.POINTS
 import io.github.kotlinmania.windows.win32.foundation.RECT
 import io.github.kotlinmania.windows.win32.foundation.RECTL
-import io.github.kotlinmania.windows.win32.foundation.SHANDLE_PTR
+import io.github.kotlinmania.windows.win32.foundation.RPC_E_CHANGED_MODE
 import io.github.kotlinmania.windows.win32.foundation.SIZE
 import io.github.kotlinmania.windows.win32.foundation.SYSTEMTIME
-import io.github.kotlinmania.windows.win32.foundation.UNICODE_STRING
+import io.github.kotlinmania.windows.win32.foundation.ShandlePtr
+import io.github.kotlinmania.windows.win32.foundation.TYPE_E_TYPEMISMATCH
+import io.github.kotlinmania.windows.win32.foundation.UnicodeString
+import io.github.kotlinmania.windows.win32.foundation.VARIANT_TRUE
 import io.github.kotlinmania.windows.win32.foundation.VariantBool
+import io.github.kotlinmania.windows.win32.foundation.WAIT_OBJECT_0
 import io.github.kotlinmania.windows.win32.foundation.WPARAM
 import io.github.kotlinmania.windows.win32.foundation.WaitEvent
 import io.github.kotlinmania.windows.win32.foundation.Win32Error
 import io.github.kotlinmania.windows.win32.foundation.asBool
+import io.github.kotlinmania.windows.win32.foundation.fromError
 import io.github.kotlinmania.windows.win32.foundation.fromHresult
 import io.github.kotlinmania.windows.win32.foundation.isErr
 import io.github.kotlinmania.windows.win32.foundation.isOk
@@ -47,6 +52,7 @@ import io.github.kotlinmania.windows.win32.foundation.ok
 import io.github.kotlinmania.windows.win32.foundation.toHresult
 import io.github.kotlinmania.windows.win32.foundation.toSys
 import io.github.kotlinmania.windows.win32.foundation.toWindows
+import io.github.kotlinmania.windows.win32.foundation.toWindowsResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -280,10 +286,10 @@ class Win32FoundationTest {
         val humpd = HUMPD(0L)
         assertTrue(humpd.isNull())
 
-        val handlePtr = HANDLE_PTR(1234uL)
+        val handlePtr = HandlePtr(1234uL)
         assertEquals(1234uL, handlePtr.value)
 
-        val shandlePtr = SHANDLE_PTR(-1L)
+        val shandlePtr = ShandlePtr(-1L)
         assertEquals(-1L, shandlePtr.value)
     }
 
@@ -293,18 +299,18 @@ class Win32FoundationTest {
         assertEquals(10L, f128.lowPart)
         assertEquals(20L, f128.highPart)
 
-        val devId = APP_LOCAL_DEVICE_ID()
+        val devId = AppLocalDeviceId()
         assertEquals(32, devId.value.size)
         assertEquals(32u, APP_LOCAL_DEVICE_ID_SIZE)
 
-        val devId2 = APP_LOCAL_DEVICE_ID()
+        val devId2 = AppLocalDeviceId()
         assertEquals(devId, devId2)
         assertEquals(devId.hashCode(), devId2.hashCode())
     }
 
     @Test
     fun testUnicodeString() {
-        val str = UNICODE_STRING(8u, 16u, "Test")
+        val str = UnicodeString(8u, 16u, "Test")
         assertEquals(8u.toUShort(), str.length)
         assertEquals(16u.toUShort(), str.maximumLength)
         assertEquals("Test", str.buffer)
@@ -346,5 +352,18 @@ class Win32FoundationTest {
 
         val err = Win32Error.ERROR_ACCESS_DENIED
         assertEquals(err, err.toSys().toWindows())
+        assertTrue(err.toWindowsResult().isErr())
+        assertEquals(err, Win32Error.fromError(fromError(err)))
+
+        val luid = LUID(42u, -7)
+        assertEquals(luid, luid.toSys().toWindows())
+
+        val devId = AppLocalDeviceId(ByteArray(32) { idx -> idx.toByte() })
+        assertEquals(devId, devId.toSys().toWindows())
+
+        assertEquals(VariantBool.VARIANT_TRUE, VARIANT_TRUE)
+        assertEquals(WaitEvent.WAIT_OBJECT_0, WAIT_OBJECT_0)
+        assertTrue(RPC_E_CHANGED_MODE.isErr())
+        assertTrue(TYPE_E_TYPEMISMATCH.isErr())
     }
 }

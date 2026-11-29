@@ -21,6 +21,13 @@
     "windows/src/lib.rs",
     "extensions",
     "extensions.rs",
-    "windows/src/extensions.rs"
+    "windows/src/extensions.rs",
+    "Foundation.rs",
+    "Win32.rs",
+    "Win32/Foundation.rs",
+    "Win32/Networking.rs",
+    "Win32/Networking/WinSock.rs",
+    "Win32/System.rs",
+    "Win32/System/Rpc.rs"
   ]
 }
