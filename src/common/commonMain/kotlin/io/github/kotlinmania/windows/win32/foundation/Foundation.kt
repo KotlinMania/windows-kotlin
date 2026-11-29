@@ -1,5 +1,6 @@
-// port-lint: source Windows/Win32/Foundation/mod.rs
 package io.github.kotlinmania.windows.win32.foundation
+
+import io.github.kotlinmania.windows.core.HRESULT
 
 /**
  * A Win32 error code.
@@ -641,12 +642,12 @@ public data class FLOAT128(
 /**
  * Represents an app-local device identifier.
  */
-public data class APP_LOCAL_DEVICE_ID(
+public data class AppLocalDeviceId(
     public val value: ByteArray = ByteArray(32),
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is APP_LOCAL_DEVICE_ID) return false
+        if (other !is AppLocalDeviceId) return false
         return value.contentEquals(other.value)
     }
 
@@ -656,7 +657,7 @@ public data class APP_LOCAL_DEVICE_ID(
 /**
  * A counted Unicode string.
  */
-public data class UNICODE_STRING(
+public data class UnicodeString(
     public val length: UShort = 0u,
     public val maximumLength: UShort = 0u,
     public val buffer: String = "",
@@ -665,13 +666,28 @@ public data class UNICODE_STRING(
 /**
  * An unsigned pointer-sized handle.
  */
-public data class HANDLE_PTR(
+public data class HandlePtr(
     public val value: ULong = 0uL,
 )
 
 /**
  * A signed pointer-sized handle.
  */
-public data class SHANDLE_PTR(
+public data class ShandlePtr(
     public val value: Long = 0L,
 )
+
+public val VARIANT_TRUE: VariantBool = VariantBool.VARIANT_TRUE
+public val VARIANT_FALSE: VariantBool = VariantBool.VARIANT_FALSE
+public val WAIT_OBJECT_0: WaitEvent = WaitEvent.WAIT_OBJECT_0
+
+public val S_OK: HRESULT = HRESULT.S_OK
+public val S_FALSE: HRESULT = HRESULT.S_FALSE
+public val E_NOTIMPL: HRESULT = HRESULT.E_NOTIMPL
+public val E_NOINTERFACE: HRESULT = HRESULT.E_NOINTERFACE
+public val E_POINTER: HRESULT = HRESULT.E_POINTER
+public val E_FAIL: HRESULT = HRESULT.E_FAIL
+public val E_OUTOFMEMORY: HRESULT = HRESULT.E_OUTOFMEMORY
+public val E_INVALIDARG: HRESULT = HRESULT.E_INVALIDARG
+public val RPC_E_CHANGED_MODE: HRESULT = HRESULT(0x80010106u.toInt())
+public val TYPE_E_TYPEMISMATCH: HRESULT = HRESULT(0x80028CA0u.toInt())

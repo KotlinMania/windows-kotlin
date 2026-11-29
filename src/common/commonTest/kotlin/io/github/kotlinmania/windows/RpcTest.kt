@@ -1,11 +1,15 @@
-// port-lint: tests Windows/Win32/System/Rpc/mod.rs
+// port-lint: tests extensions/Win32/System/Rpc/RPC_STATUS.rs
 package io.github.kotlinmania.windows
 
 import io.github.kotlinmania.windows.win32.system.rpc.RpcStatus
+import io.github.kotlinmania.windows.win32.system.rpc.from
+import io.github.kotlinmania.windows.win32.system.rpc.fromError
 import io.github.kotlinmania.windows.win32.system.rpc.isErr
 import io.github.kotlinmania.windows.win32.system.rpc.isOk
 import io.github.kotlinmania.windows.win32.system.rpc.ok
 import io.github.kotlinmania.windows.win32.system.rpc.toHresult
+import io.github.kotlinmania.windows.win32.system.rpc.toWindowsHresult
+import io.github.kotlinmania.windows.win32.system.rpc.toWindowsResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,8 +31,12 @@ class RpcTest {
         assertFalse(status.isOk())
         assertTrue(status.isErr())
         assertTrue(status.ok().isFailure)
+        assertTrue(status.toWindowsResult().isErr())
         val hresult = status.toHresult()
         assertTrue(hresult < 0)
+        assertEquals(hresult, status.toWindowsHresult().value)
+        assertEquals(status.toWindowsHresult(), from(status))
+        assertEquals(status.toWindowsHresult(), fromError(status).code())
     }
 
     @Test

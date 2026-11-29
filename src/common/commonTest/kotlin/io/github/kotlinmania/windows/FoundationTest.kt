@@ -1,4 +1,4 @@
-// port-lint: tests Windows/Foundation/mod.rs
+// port-lint: tests extensions/Foundation/TimeSpan.rs
 package io.github.kotlinmania.windows
 
 import io.github.kotlinmania.windows.foundation.AsyncStatus
@@ -8,13 +8,16 @@ import io.github.kotlinmania.windows.foundation.PropertyType
 import io.github.kotlinmania.windows.foundation.Rect
 import io.github.kotlinmania.windows.foundation.Size
 import io.github.kotlinmania.windows.foundation.TimeSpan
+import io.github.kotlinmania.windows.foundation.from
 import io.github.kotlinmania.windows.foundation.toDuration
+import io.github.kotlinmania.windows.foundation.toRustDuration
 import io.github.kotlinmania.windows.foundation.toTimeSpan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import io.github.kotlinmania.rustlang.core.time.Duration as RustDuration
 
 class FoundationTest {
     @Test
@@ -34,6 +37,12 @@ class FoundationTest {
         val fromDuration = duration.toTimeSpan()
         assertEquals(5_000_000L, fromDuration.duration)
         assertEquals(500.milliseconds, fromDuration.toDuration())
+
+        val rustDuration = RustDuration.fromMillis(250uL)
+        val tsFromRust = from(rustDuration)
+        assertEquals(2_500_000L, tsFromRust.duration)
+        assertEquals(rustDuration, tsFromRust.toRustDuration())
+        assertEquals(tsFromRust, rustDuration.toTimeSpan())
     }
 
     @Test

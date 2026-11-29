@@ -1,4 +1,3 @@
-// port-lint: source Windows/Win32/System/Rpc/mod.rs
 package io.github.kotlinmania.windows.win32.system.rpc
 
 /**
@@ -103,33 +102,3 @@ public class RpcStatus(
         public val RPC_S_GRP_ELT_NOT_REMOVED: RpcStatus = RpcStatus(1929)
     }
 }
-
-/**
- * Returns true if this RPC status code represents success (RPC_S_OK).
- */
-public fun RpcStatus.isOk(): Boolean = value == 0
-
-/**
- * Returns true if this RPC status code represents an error.
- */
-public fun RpcStatus.isErr(): Boolean = !isOk()
-
-/**
- * Converts this RPC status code into a standard HRESULT value.
- */
-public fun RpcStatus.toHresult(): Int {
-    if (value == 0) return 0
-    val facilityWin32 = 7
-    val severityError = 1
-    return (value and 0xFFFF) or (facilityWin32 shl 16) or (severityError shl 31)
-}
-
-/**
- * Converts this RPC status code into a Kotlin [Result].
- */
-public fun RpcStatus.ok(): Result<Unit> =
-    if (isOk()) {
-        Result.success(Unit)
-    } else {
-        Result.failure(IllegalStateException("RPC error: $value (HRESULT: 0x${toHresult().toUInt().toString(16).uppercase()})"))
-    }
